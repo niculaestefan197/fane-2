@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <title>ElectroFane - Mini magazin online demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-grad-top: #020617;
+      --bg-grad-bottom: #020617;
+      --card: #030712;
+      --card-alt: #020617;
+      --accent: #4f46e5;
+      --accent-soft: #6366f1;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --border: #1f2937;
+      --radius: 14px;
+      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.7);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #020617 0, #020617 45%, #020617 100%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.2rem 1.25rem 3rem;
+    }
+
+    section {
+      margin-top: 2rem;
+    }
+
+    /* HEADER */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: linear-gradient(
+        to bottom,
+        rgba(2, 6, 23, 0.96),
+        rgba(2, 6, 23, 0.9),
+        rgba(2, 6, 23, 0.7)
+      );
+      border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+    }
+
+    .nav {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #e5e7eb, #4f46e5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #020617;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      box-shadow: 0 0 16px rgba(129, 140, 248, 0.8);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .brand-tagline {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .nav-cart {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      padding: 0.3rem 0.8rem;
+      font-size: 0.8rem;
+      background: #020617;
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.9);
+      transition: transform 0.12s ease, box-shadow 0.12s ease,
+        border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .nav-cart:hover {
+      transform: translateY(-1px);
+      background: #020617;
+      border-color: #a5b4fc;
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 1);
+    }
+
+    .nav-cart-count {
+      min-width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #22c55e;
+      color: #020617;
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.8);
+    }
+
+    .nav-cart-total {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* MINI MENIU CATEGORII */
+    .category-menu {
+      max-width: 1100px;
+      margin: 0.9rem auto 0.6rem;
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      padding: 0.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      align-items: center;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.9);
+    }
+
+    .category-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding-inline: 0.5rem;
+    }
+
+    .cat-btn {
+      border-radius: 999px;
+      border: none;
+      padding: 0.3rem 0.9rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: background 0.12s ease, color 0.12s ease,
+        box-shadow 0.12s ease, border-color 0.12s ease;
+      border: 1px solid transparent;
+    }
+
+    .cat-btn:hover {
+      background: #020617;
+      color: var(--text);
+      border-color: #4b5563;
+    }
+
+    .cat-btn.active {
+      background: radial-gradient(circle at top left, #4f46e5, #060b21);
+      color: var(--text);
+      border-color: #6366f1;
+      box-shadow: 0 12px 26px rgba(79, 70, 229, 0.8);
+    }
+
+    /* HUB / HERO */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2.2fr);
+      gap: 2.2rem;
+      align-items: center;
+    }
+
+    .hero-kicker {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      margin-bottom: 0.65rem;
+    }
+
+    .hero-title {
+      font-size: clamp(2.1rem, 3vw + 1rem, 3.1rem);
+      font-weight: 800;
+      line-height: 1.05;
+      margin-bottom: 0.6rem;
+    }
+
+    .hero-title span {
+      background: linear-gradient(120deg, #a5b4fc, #22c55e);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 32rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      align-items: center;
+      margin-bottom: 0.6rem;
+    }
+
+    .btn-primary {
+      border-radius: 999px;
+      padding: 0.7rem 1.4rem;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: transform 0.12s ease, box-shadow 0.12s ease,
+        filter 0.12s ease;
+      box-shadow: 0 18px 40px rgba(79, 70, 229, 0.7);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+      box-shadow: 0 22px 52px rgba(79, 70, 229, 0.9);
+    }
+
+    .hero-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-top: 0.3rem;
+    }
+
+    .hero-card {
+      background: radial-gradient(circle at top, #020617, #020617);
+      border-radius: 20px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      padding: 1.15rem 1.25rem;
+      display: grid;
+      gap: 0.7rem;
+      font-size: 0.85rem;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero-card-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .hero-card-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .hero-list {
+      list-style: none;
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .hero-list li::before {
+      content: "• ";
+      color: #22c55e;
+    }
+
+    .hero-tag {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* HUB CATEGORY GRID */
+    .hub-categories {
+      margin-top: 1.7rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .hub-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 0.95rem 1rem 1rem;
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.85);
+      transition: transform 0.12s ease, box-shadow 0.12s ease,
+        border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .hub-card:hover {
+      transform: translateY(-2px);
+      background: #020617;
+      border-color: #4b5563;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 1);
+    }
+
+    .hub-card-title {
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    .hub-card-count {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .hub-card-btn {
+      margin-top: 0.4rem;
+      border-radius: 999px;
+      padding: 0.38rem 0.9rem;
+      border: 1px solid #4b5563;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 500;
+      background: #020617;
+      color: var(--text);
+      align-self: flex-start;
+      transition: background 0.12s ease, border-color 0.12s ease,
+        transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .hub-card-btn:hover {
+      background: #0b1120;
+      border-color: #9ca3af;
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.9);
+    }
+
+    /* SECTION TITLES */
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+
+    .section-subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 1.4rem;
+      max-width: 34rem;
+    }
+
+    /* PRODUCT GRID */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.1rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 0.9rem 1rem 1.1rem;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.85);
+      transition: transform 0.12s ease, box-shadow 0.12s ease,
+        border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-1px);
+      background: #020617;
+      border-color: #4b5563;
+      box-shadow: 0 18px 44px rgba(15, 23, 42, 1);
+    }
+
+    .product-tag {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .rating {
+      font-size: 0.8rem;
+      color: #facc15;
+    }
+
+    .card-specs {
+      list-style: none;
+      display: grid;
+      gap: 0.18rem;
+      color: var(--muted);
+    }
+
+    .price-row {
+      margin-top: 0.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+    }
+
+    .price {
+      font-weight: 600;
+      color: #bbf7d0;
+    }
+
+    .badge-sale {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(220, 38, 38, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.9);
+      color: #fecaca;
+      align-self: flex-start;
+    }
+
+    .btn-small {
+      margin-top: 0.4rem;
+      align-self: flex-start;
+      border-radius: 999px;
+      padding: 0.35rem 0.9rem;
+      border: none;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 500;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: var(--text);
+      transition: transform 0.12s ease, box-shadow 0.12s ease,
+        filter 0.12s ease;
+      box-shadow: 0 10px 26px rgba(22, 163, 74, 0.7);
+    }
+
+    .btn-small:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+      box-shadow: 0 14px 34px rgba(22, 163, 74, 0.9);
+    }
+
+    /* CART & CHECKOUT */
+    .cart-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2.2fr);
+      gap: 1.4rem;
+      align-items: flex-start;
+    }
+
+    .cart-box,
+    .checkout-box {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 1rem 1.1rem 1.2rem;
+      font-size: 0.85rem;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.95);
+    }
+
+    .cart-empty {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .cart-items {
+      margin-top: 0.6rem;
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: minmax(0, 2.5fr) minmax(0, 1.5fr);
+      gap: 0.5rem;
+      padding: 0.5rem 0.55rem;
+      border-radius: 0.6rem;
+      background: var(--card-alt);
+      border: 1px solid #111827;
+      align-items: center;
+    }
+
+    .cart-item-name {
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .cart-item-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .cart-item-controls {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.35rem;
+      font-size: 0.8rem;
+    }
+
+    .cart-qty-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid #4b5563;
+      background: #020617;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cart-remove-btn {
+      border: none;
+      background: transparent;
+      color: #f97373;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .cart-summary {
+      margin-top: 0.8rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid #111827;
+      font-size: 0.88rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .cart-summary-row {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .checkout-box h3 {
+      font-size: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .field {
+      margin-bottom: 0.6rem;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 0.22rem;
+      font-size: 0.8rem;
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      width: 100%;
+      padding: 0.48rem 0.6rem;
+      border-radius: 0.55rem;
+      border: 1px solid #1f2937;
+      background: #020617;
+      color: var(--text);
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease;
+      resize: vertical;
+      min-height: 38px;
+    }
+
+    .field textarea {
+      min-height: 70px;
+    }
+
+    .field input:focus,
+    .field textarea:focus,
+    .field select:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.5);
+    }
+
+    .btn-submit {
+      border-radius: 999px;
+      padding: 0.55rem 1.1rem;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: var(--text);
+      box-shadow: 0 14px 32px rgba(22, 163, 74, 0.7);
+      transition: transform 0.12s ease, box-shadow 0.12s ease,
+        filter 0.12s ease;
+      margin-top: 0.4rem;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+      box-shadow: 0 18px 40px rgba(22, 163, 74, 0.9);
+    }
+
+    .checkout-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.45rem;
+    }
+
+    footer {
+      border-top: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 1.1rem 1.25rem 1.8rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 2.2rem;
+      background: #020617;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1000px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .cart-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .hub-categories {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      main {
+        padding-inline: 1rem;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .hub-categories,
+      .cards {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .category-menu {
+        border-radius: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="nav">
+      <div class="brand">
+        <div class="brand-logo">EF</div>
+        <div class="brand-text">
+          <span class="brand-name">ElectroFane</span>
+          <span class="brand-tagline">Mini magazin online demo</span>
+        </div>
+      </div>
+
+      <div class="nav-cart" id="cartButton" data-section-target="cart">
+        🛒
+        <span class="nav-cart-count" id="cartCount">0</span>
+        <span class="nav-cart-total" id="cartTotalNav">0 Lei</span>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- MINI MENIU CATEGORII -->
+    <div class="category-menu">
+      <span class="category-label">Categorie:</span>
+      <button class="cat-btn active" data-section-target="hub">Hub</button>
+      <button class="cat-btn" data-section-target="telefoane">Telefoane</button>
+      <button class="cat-btn" data-section-target="laptopuri">Laptopuri</button>
+      <button class="cat-btn" data-section-target="tv-audio">TV & Audio</button>
+      <button class="cat-btn" data-section-target="electro-mari">Electrocasnice mari</button>
+      <button class="cat-btn" data-section-target="electro-mici">Electrocasnice mici</button>
+      <button class="cat-btn" data-section-target="cart">Coș & Checkout</button>
+    </div>
+
+    <!-- HUB / HOME -->
+    <section data-section="hub">
+      <div class="hero">
+        <div>
+          <p class="hero-kicker">Hub produse</p>
+          <h1 class="hero-title">
+            Alege categoria potrivită și construiește-ți coșul pe
+            <span>ElectroFane</span>.
+          </h1>
+          <p class="hero-subtitle">
+            Produse inspirate din modele reale de pe piață (Samsung, Apple, LG,
+            ASUS, Philips etc.), cu prețuri de <strong>demo</strong> – perfect
+            pentru un proiect de facultate sau prezentare.
+          </p>
+
+          <div class="hero-actions">
+            <button class="btn-primary" data-section-target="telefoane">
+              Începe cu telefoane
+            </button>
+          </div>
+
+          <div class="hero-meta">
+            <span>✔ Coș funcțional</span>
+            <span>✔ Mini meniu de categorii</span>
+            <span>✔ Secțiune de checkout demo</span>
+          </div>
+        </div>
+
+        <aside class="hero-card">
+          <h2 class="hero-card-title">Cum folosești demo-ul</h2>
+          <p class="hero-card-sub">
+            Alege o categorie, apasă „Adaugă în coș” la produse, apoi mergi la
+            <strong>Coș & Checkout</strong> pentru a vedea sumarul și formularul.
+          </p>
+          <ul class="hero-list">
+            <li>Poți modifica tot textul direct în fișierul HTML.</li>
+            <li>Nu există plăți reale – totul e doar simulare.</li>
+            <li>Flux complet de comandă pentru prezentări.</li>
+          </ul>
+          <p class="hero-tag">
+            Brandurile și prețurile sunt de exemplu, nu reprezintă un magazin real.
+          </p>
+        </aside>
+      </div>
+
+      <div class="hub-categories">
+        <article class="hub-card">
+          <h3 class="hub-card-title">Telefoane & gadgeturi</h3>
+          <p class="hub-card-count">Smartphone-uri populare și accesorii.</p>
+          <button class="hub-card-btn" data-section-target="telefoane">
+            Vezi telefoanele →
+          </button>
+        </article>
+
+        <article class="hub-card">
+          <h3 class="hub-card-title">Laptopuri & PC</h3>
+          <p class="hub-card-count">Laptopuri office, facultate, gaming.</p>
+          <button class="hub-card-btn" data-section-target="laptopuri">
+            Vezi laptopurile →
+          </button>
+        </article>
+
+        <article class="hub-card">
+          <h3 class="hub-card-title">TV & Audio</h3>
+          <p class="hub-card-count">Televizoare 4K, OLED și căști.</p>
+          <button class="hub-card-btn" data-section-target="tv-audio">
+            Vezi TV & Audio →
+          </button>
+        </article>
+
+        <article class="hub-card">
+          <h3 class="hub-card-title">Electrocasnice mari</h3>
+          <p class="hub-card-count">Frigidere, mașini de spălat, cuptoare.</p>
+          <button class="hub-card-btn" data-section-target="electro-mari">
+            Vezi electrocasnice mari →
+          </button>
+        </article>
+
+        <article class="hub-card">
+          <h3 class="hub-card-title">Electrocasnice mici</h3>
+          <p class="hub-card-count">Airfryer, espressoare, fier de călcat.</p>
+          <button class="hub-card-btn" data-section-target="electro-mici">
+            Vezi electrocasnice mici →
+          </button>
+        </article>
+
+        <article class="hub-card">
+          <h3 class="hub-card-title">Coș & Checkout</h3>
+          <p class="hub-card-count">Vezi ce ai ales și finalizezi demo.</p>
+          <button class="hub-card-btn" data-section-target="cart">
+            Mergi la coș →
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- TELEFOANE -->
+    <section data-section="telefoane">
+      <h2 class="section-title">Telefoane & gadgeturi</h2>
+      <p class="section-subtitle">
+        Exemple de modele reale de pe piață (prețuri demo, nu reale).
+      </p>
+
+      <div class="cards">
+        <article class="card">
+          <span class="product-tag">Smartphone</span>
+          <h3 class="card-title">Samsung Galaxy S24 5G</h3>
+          <div class="rating">★★★★☆ (4.6)</div>
+          <ul class="card-specs">
+            <li>Display 6.2" Dynamic AMOLED 2X, 120Hz</li>
+            <li>256GB stocare, 8GB RAM</li>
+            <li>Camera triplă, 50MP</li>
+          </ul>
+          <span class="badge-sale">Nou lansat</span>
+          <div class="price-row">
+            <span class="price">4.299 Lei</span>
+          </div>
+          <button
+            class="btn-small"
+            data-add-to-cart
+            data-id="s24"
+            data-name="Samsung Galaxy S24 5G"
+            data-price="4299"
+          >
+            Adaugă în coș
+          </button>
+        </article>
+
+        <article class="card">
+          <span class="product-tag">Smartphone</span>
+          <h3 class="card-title">Apple iPhone 15</h3>
+          <div class="rating">★★★★☆ (4.7)</div>
+          <ul class="card-specs">
+            <li>Display 6.1" Super Retina XDR</li>
+            <li>128GB stocare</li>
+            <li>USB-C, Dynamic Island</li>
+          </ul>
+          <div class="price-row">
+            <span class="price">4.599 Lei</span>
+          </div>
+          <button
+            class="btn-small"
+            data-add-to-cart
+            data-id="iphone15"
+            data-name="Apple iPhone 15 128GB"
+            data-price="4599"
+          >
+            Adaugă în coș
+          </button>
+        </article>
+
+        <article class="card">
+          <span class="product-tag">Smartphone</span>
+          <h3 class="card-title">Xiaomi Redmi Note 13</h3>
+          <div class="rating">★★★★☆ (4.4)</div>
+          <ul class="card-specs">
+            <li>Display 6.67" AMOLED, 120Hz</li>
+            <li>256GB stocare, 8GB RAM</li>
+            <li>Baterie 5000mAh, 33W</li>
+          </ul>
+          <span class="badge-sale">Raport calitate/preț</span>
+          <div class="price-row">
+            <span class="price">1.499 Lei</span>
+          </div>
+          <button
+            class="btn-small"
+            data-add-to-cart
+            data-id="redmi13"
+            data-name="Xiaomi Redmi Note 13"
+            data-price="1499"
+          >
+            Adaugă în coș
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- LAPTOPURI -->
+    <section data-section="laptopuri">
+      <h2 class="section-title">Laptopuri & PC</h2>
+      <p class="section-subtitle">
+        Modele de laptop populare: office, facultate, gaming (prețuri demo).
+      </p>
+
+      <div class="cards">
+        <article class="card">
+          <span class="product-tag">Laptop office</span>
+          <h3 class="card-title">Lenovo IdeaPad 3</h3>
+          <div class="rating">★★★★☆ (4.3)</div>
+          <ul class="card-specs">
+            <li>15.6", Full HD</li>
+            <li>Intel Core i5, 16GB RAM</li>
+            <li>512GB SSD</li>
+          </ul>
+          <div class="price-row">
+            <span class="price">2.799 Lei</span>
+          </div>
+          <button
+            class="btn-small"
+            data-add-to-cart
+            data-id="ideapad3"
+            data-name="Lenovo IdeaPad 3"
+            data-price="2799"
+          >
+            Adaugă în coș
+          </button>
+        </article>
+
+        <article class="card">
+          <span class="product-tag">Ultrabook</span>
+          <h3 class="card-title">Apple MacBook Air M2</h3>
+          <div class="rating">★★★★★ (4.8)</div>
+          <ul class="card-specs">
+            <li>13.6" Liquid Retina</li>
+            <li>Chip M2, 8GB RAM</li>
+            <li>256GB SSD</li>
+          </ul>
+          <span class="badge-sale">Best seller studenți</span>
+          <div class="price-row">
+            <span class="price">5.999 Lei</span>
+          </div>
+          <button
+            class="btn-small"
+            data-add-to-cart
+            data-id="mba-m2"
+            data-name="Apple MacBook Air M2"
+            data-price="5999"
+          >
+            Adaugă în coș
+          </button>
+        </article>
+
+        <article class="card">
+          <span class="product-tag">Laptop gaming</span>
+          <h3 class="card-title">ASUS TUF Gaming A15</h3>
+          <div class="rating">★★★★☆ (4.5)</div>
+          <ul class="card-specs">
+            <li>15.6", 144Hz</li>
+            <li>Ryzen 7, RTX 4060</li>
+            <li>16GB RAM, 1TB SSD</li>
+          </ul>
+          <div class="price-row">
+            <span class="price">4.799 Lei</span>
+          </div>
+          <button
+            class="btn-small"
+            data-add-to-cart
+            data-id="tuf-a15"
+            data-name="ASUS TUF Gaming A15"
+            data-price="4799"
+          >
+            Adaugă în coș
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- TV & AUDIO -->
+    <section data-section="tv-audio">
+      <h2 class="section-title">TV & Audio</h2>
+      <p class="section-subtitle">
+        Televizoare 4K, OLED și căști premium (modele inspirate din piață).
+      </p>
+
+      <div class="cards">
+        <article class="card">
+          <span class="product-tag">Televizor OLED</span>
+          <h3 class="card-title">LG OLED C3 55"</h3>
+          <div class="rating">★★★★★ (4.9)</div>
+          <ul class="card-specs">
+            <li>55", 4K, OLED</li>
+            <li>HDMI 2.1, ideal pentru gaming</li>
+            <li>webOS, aplicații smart</li>
+          </ul>
+          <span class="badge-sale">Recomandat pentru filme</span>
+          <div class="price-row">
+            <span class="price">6.299 Lei</span>
+          </div>
+          <button
+            class="btn-small"
+            data-add-to-cart
+            data-id="lg-c3"
+            data-name="LG OLED C3 55"
+            data-price="6299"
+          >
+            Adaugă în coș
+          </button>
+        </article>
+
+        <article class="card">
+          <span class="product-tag">Televizor QLED</span>
+          <h3 class="card-title">Samsung QLED 4K 50"</h3>
+          <div class="rating">★★★★☆ (4.4)</div>
+          <ul class="card-specs">
+            <li>50", QLED, 4K</li>
+            <li>HDR, Tizen OS</li>
+            <li>Mod Game & Filmmaker</li>
+          </ul>
+          <div class="price-row">
+            <span class="price">3.299 Lei</span>
+          </div>
+          <button
+            class="btn-small"
+            data-add-to-cart
+            data-id="samsung-qled50"
+            data-name="Samsung QLED 4K 50"
+            data-price="3299"
+          >
+            Adaugă în coș
+          </button>
+        </article>
+
+        <article class="card">
+          <span class="product-tag">Căști wireless</span>
+          <h3 class="card-title">Sony WH-1000XM5</h3>
+          <div class="rating">★★★★★ (4.9)</div>
+          <ul class="card-specs">
+            <li>Noise cancelling de top</li>
+            <li>Bluetooth multipoint</li>
+            <li>Până la 30h autonomie</li>
+          </ul>
+          <div class="price-row">
+            <span class="price">1.799 Lei</span>
+          </div>
+          <button
+            class="btn-small"
+            data-add-to-cart
+            data-id="xm5"
+            data-name="Sony WH-1000XM5"
+            data-price="1799"
+          >
+            Adaugă în coș
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- ELECTROCASNICE MARI -->
+    <section data-section="electro-mari">
+      <h2 class="section-title">Electrocasnice mari</h2>
+      <p class="section-subtitle">
+        Frigidere, mașini de spălat și cuptoare – modele uzuale, prețuri demo.
+      </p>
+
+      <div class="cards">
+        <article class="card">
+          <span class="product-tag">Frigider</span>
+          <h3 class="card-title">Whirlpool W7 82O OX</h3>
+          <div class="rating">★★★★☆ (4.3)</div>
+          <ul class="card-specs">
+            <li>Combină frigorifică, No Frost</li>
+            <li>Capacitate ~370L</li>
+            <li>Clasă energetică A++</li>
+          </ul>
+          <div class="price-row">
+            <span class="price">2.399 Lei</span>
+          </div>
+          <button
+            class="btn-small"
+            data-add-to-cart
+            data-id="whirlpool-w7"
+            data-name="Whirlpool W7 82O OX"
+            data-price="2399"
+          >
+            Adaugă în coș
+          </button>
+        </article>
+
+        <article class="card">
+          <span class="product-tag">Mașină de spălat</span>
+          <h3 class="card-title">Beko 8kg 1200rpm</h3>
+          <div class="rating">★★★★☆ (4.2)</div>
+          <ul class="card-specs">
+            <li>8kg, 1200 rpm</li>
+            <li>Programe rapide & Eco</li>
+            <li>Funcție Extra Rinse</li>
+          </ul>
+          <div class="price-row">
+            <span class="price">1.599 Lei</span>
+          </div>
+          <button
+            class="btn-small"
+            data-add-to-cart
+            data-id="beko-8kg"
+            data-name="Beko 8kg 1200rpm"
+            data-price="1599"
+          >
+            Adaugă în coș
+          </button>
+        </article>
+
+        <article class="card">
+          <span class="product-tag">Cuptor încorporabil</span>
+          <h3 class="card-title">Arctic AROIM</h3>
+          <div class="rating">★★★★☆ (4.1)</div>
+          <ul class="card-specs">
+            <li>Multifuncțional, grill</li>
+            <li>Timer electronic</li>
+            <li>Curățare ușoară</li>
+          </ul>
+          <div class="price-row">
+            <span class="price">1.199 Lei</span>
+          </div>
+          <button
+            class="btn-small"
+            data-add-to-cart
+            data-id="arctic-aroim"
+            data-name="Arctic AROIM cuptor"
+            data-price="1199"
+          >
+            Adaugă în coș
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- ELECTROCASNICE MICI -->
+    <section data-section="electro-mici">
+      <h2 class="section-title">Electrocasnice mici</h2>
+      <p class="section-subtitle">
+        Electrocasnice de blat populare – pentru bucătărie și casă.
+      </p>
+
+      <div class="cards">
+        <article class="card">
+          <span class="product-tag">Airfryer</span>
+          <h3 class="card-title">Philips Airfryer XXL</h3>
+          <div class="rating">★★★★☆ (4.5)</div>
+          <ul class="card-specs">
+            <li>Coș mare pentru familie</li>
+            <li>Mai puțin ulei, gătit rapid</li>
+            <li>Programe presetate</li>
+          </ul>
+          <div class="price-row">
+            <span class="price">999 Lei</span>
+          </div>
+          <button
+            class="btn-small"
+            data-add-to-cart
+            data-id="philips-airfryer"
+            data-name="Philips Airfryer XXL"
+            data-price="999"
+          >
+            Adaugă în coș
+          </button>
+        </article>
+
+        <article class="card">
+          <span class="product-tag">Espressor</span>
+          <h3 class="card-title">De'Longhi Magnifica</h3>
+          <div class="rating">★★★★☆ (4.6)</div>
+          <ul class="card-specs">
+            <li>Espressor automat</li>
+            <li>Cafea boabe, spumă de lapte</li>
+            <li>Setări ajustabile</li>
+          </ul>
+          <div class="price-row">
+            <span class="price">1.899 Lei</span>
+          </div>
+          <button
+            class="btn-small"
+            data-add-to-cart
+            data-id="delonghi-magnifica"
+            data-name="De'Longhi Magnifica"
+            data-price="1899"
+          >
+            Adaugă în coș
+          </button>
+        </article>
+
+        <article class="card">
+          <span class="product-tag">Fier de călcat</span>
+          <h3 class="card-title">Tefal Steam</h3>
+          <div class="rating">★★★★☆ (4.2)</div>
+          <ul class="card-specs">
+            <li>Talpă antiaderentă</li>
+            <li>Jet de abur puternic</li>
+            <li>Sistem anti-picurare</li>
+          </ul>
+          <div class="price-row">
+            <span class="price">249 Lei</span>
+          </div>
+          <button
+            class="btn-small"
+            data-add-to-cart
+            data-id="tefal-steam"
+            data-name="Tefal Steam"
+            data-price="249"
+          >
+            Adaugă în coș
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- CART & CHECKOUT -->
+    <section data-section="cart">
+      <h2 class="section-title">Coș & Checkout</h2>
+      <p class="section-subtitle">
+        Vezi produsele adăugate în coș și simulează procesul de finalizare a
+        comenzii. Nu există plată reală – este doar demo.
+      </p>
+
+      <div class="cart-layout">
+        <div class="cart-box">
+          <h3>Coșul tău</h3>
+          <div id="cartEmpty" class="cart-empty">
+            Coșul este gol momentan. Adaugă produse din categorii.
+          </div>
+          <div class="cart-items" id="cartItems"></div>
+
+          <div class="cart-summary" id="cartSummary" style="display:none;">
+            <div class="cart-summary-row">
+              <span>Produse (total bucăți)</span>
+              <span id="cartTotalItems">0</span>
+            </div>
+            <div class="cart-summary-row">
+              <span>Total produse</span>
+              <span id="cartTotalAmount">0 Lei</span>
+            </div>
+            <div class="cart-summary-row">
+              <span>Transport estimat</span>
+              <span id="cartShipping">Gratuit (demo)</span>
+            </div>
+            <div class="cart-summary-row">
+              <strong>Total de plată</strong>
+              <strong id="cartGrandTotal">0 Lei</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="checkout-box">
+          <h3>Detalii comandă (demo)</h3>
+          <form id="checkoutForm">
+            <div class="field">
+              <label for="checkoutName">Nume complet</label>
+              <input
+                id="checkoutName"
+                type="text"
+                placeholder="Ex: Popescu Andrei"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="checkoutEmail">Email</label>
+              <input
+                id="checkoutEmail"
+                type="email"
+                placeholder="exemplu@email.com"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="checkoutAddress">Adresă de livrare</label>
+              <textarea
+                id="checkoutAddress"
+                placeholder="Strada, număr, bloc, apartament, oraș, județ"
+                required
+              ></textarea>
+            </div>
+            <div class="field">
+              <label for="checkoutPayment">Metodă de plată</label>
+              <select id="checkoutPayment" required>
+                <option value="">Alege o opțiune</option>
+                <option value="card">Card online (demo)</option>
+                <option value="ramburs">Ramburs la curier</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="checkoutNotes">Observații (opțional)</label>
+              <textarea
+                id="checkoutNotes"
+                placeholder="Ex: Sună-mă înainte de livrare, interval orar preferat etc."
+              ></textarea>
+            </div>
+
+            <button type="submit" class="btn-submit">
+              Plasează comanda (demo)
+            </button>
+            <p class="checkout-note">
+              La apăsarea butonului, nu se trimite nimic real. Se afișează doar
+              un mesaj de confirmare și se golește coșul – ideal pentru
+              prezentări/proiecte.
+            </p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; <span id="year"></span> ElectroFane · Demo magazin online. Branduri și
+    prețuri folosite doar ca exemplu. Totul într-un singur fișier
+    <code>index.html</code>.
+  </footer>
+
+  <script>
+    // anul
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    const sections = document.querySelectorAll("section[data-section]");
+    const catButtons = document.querySelectorAll(".cat-btn");
+    const sectionTriggers = document.querySelectorAll("[data-section-target]");
+
+    const cartCountEl = document.getElementById("cartCount");
+    const cartTotalNavEl = document.getElementById("cartTotalNav");
+    const cartItemsEl = document.getElementById("cartItems");
+    const cartEmptyEl = document.getElementById("cartEmpty");
+    const cartSummaryEl = document.getElementById("cartSummary");
+    const cartTotalItemsEl = document.getElementById("cartTotalItems");
+    const cartTotalAmountEl = document.getElementById("cartTotalAmount");
+    const cartGrandTotalEl = document.getElementById("cartGrandTotal");
+    const checkoutForm = document.getElementById("checkoutForm");
+
+    let cart = [];
+
+    function showSection(target) {
+      sections.forEach((sec) => {
+        sec.style.display = sec.dataset.section === target ? "block" : "none";
+      });
+
+      catButtons.forEach((btn) => {
+        if (btn.dataset.sectionTarget === target) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // TOATE elementele cu data-section-target (buton din hero, carduri hub, mini-meniu, coș din header)
+    sectionTriggers.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.sectionTarget;
+        if (target) showSection(target);
+      });
+    });
+
+    function updateCartUI() {
+      if (cart.length === 0) {
+        cartItemsEl.innerHTML = "";
+        cartEmptyEl.style.display = "block";
+        cartSummaryEl.style.display = "none";
+        cartCountEl.textContent = "0";
+        cartTotalNavEl.textContent = "0 Lei";
+        return;
+      }
+
+      cartEmptyEl.style.display = "none";
+      cartSummaryEl.style.display = "flex";
+
+      let totalItems = 0;
+      let totalAmount = 0;
+      cartItemsEl.innerHTML = "";
+
+      cart.forEach((item) => {
+        totalItems += item.qty;
+        totalAmount += item.price * item.qty;
+
+        const div = document.createElement("div");
+        div.className = "cart-item";
+        div.innerHTML = `
+          <div>
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-meta">${item.price} Lei / buc · ID produs: ${
+          item.id
+        }</div>
+          </div>
+          <div class="cart-item-controls">
+            <button class="cart-qty-btn" data-action="dec" data-id="${
+              item.id
+            }">−</button>
+            <span>${item.qty}</span>
+            <button class="cart-qty-btn" data-action="inc" data-id="${
+              item.id
+            }">+</button>
+            <span>${item.price * item.qty} Lei</span>
+            <button class="cart-remove-btn" data-action="remove" data-id="${
+              item.id
+            }">șterge</button>
+          </div>
+        `;
+        cartItemsEl.appendChild(div);
+      });
+
+      cartTotalItemsEl.textContent = totalItems;
+      cartTotalAmountEl.textContent = totalAmount + " Lei";
+      cartGrandTotalEl.textContent = totalAmount + " Lei";
+      cartCountEl.textContent = totalItems;
+      cartTotalNavEl.textContent = totalAmount + " Lei";
+    }
+
+    function addToCart(id, name, price) {
+      price = Number(price);
+      const existing = cart.find((item) => item.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id, name, price, qty: 1 });
+      }
+      updateCartUI();
+    }
+
+    document.querySelectorAll("[data-add-to-cart]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.id;
+        const name = btn.dataset.name;
+        const price = btn.dataset.price;
+        addToCart(id, name, price);
+      });
+    });
+
+    cartItemsEl.addEventListener("click", (e) => {
+      const action = e.target.dataset.action;
+      const id = e.target.dataset.id;
+      if (!action || !id) return;
+
+      const item = cart.find((p) => p.id === id);
+      if (!item) return;
+
+      if (action === "inc") {
+        item.qty += 1;
+      } else if (action === "dec") {
+        item.qty -= 1;
+        if (item.qty <= 0) {
+          cart = cart.filter((p) => p.id !== id);
+        }
+      } else if (action === "remove") {
+        cart = cart.filter((p) => p.id !== id);
+      }
+
+      updateCartUI();
+    });
+
+    checkoutForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (cart.length === 0) {
+        alert("Coșul este gol. Adaugă produse înainte de a plasa o comandă (demo).");
+        return;
+      }
+
+      const name = document.getElementById("checkoutName").value;
+      const email = document.getElementById("checkoutEmail").value;
+      const address = document.getElementById("checkoutAddress").value;
+      const payment = document.getElementById("checkoutPayment").value;
+
+      let summary = "Comandă demo plasată cu succes! 🎉\n\n";
+      summary += `Nume: ${name}\nEmail: ${email}\nAdresă: ${address}\nPlată: ${
+        payment === "card" ? "Card online (demo)" : "Ramburs la curier"
+      }\n\n`;
+      summary += "Produse în comandă:\n";
+      cart.forEach((item) => {
+        summary += `- ${item.name} x${item.qty} = ${
+          item.qty * item.price
+        } Lei\n`;
+      });
+
+      const totalAmount = cart.reduce(
+        (sum, item) => sum + item.price * item.qty,
+        0
+      );
+      summary += `\nTotal demo: ${totalAmount} Lei\n\n(Notă: nimic nu a fost trimis, este doar simulare.)`;
+
+      alert(summary);
+
+      cart = [];
+      updateCartUI();
+      checkoutForm.reset();
+      showSection("hub");
+    });
+
+    // Secțiunea implicită
+    showSection("hub");
+  </script>
+</body>
+</html>
